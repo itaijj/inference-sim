@@ -1,0 +1,30 @@
+# GLM short/long decode classes on a P/D deployment: score decode pods by the prompt-token range
+# they declare in llm-d.ai/isl-range. The class is a score, not a filter: a full short class
+# overflows to the long class. The labels are per instance in the scenario's router.instance_labels.
+apiVersion: llm-d.ai/v1
+kind: EndpointPickerConfig
+plugins:
+- type: always-disagg-pd-decider
+- type: disagg-profile-handler
+  parameters:
+    deciders:
+      prefill: always-disagg-pd-decider
+- type: prefill-filter
+- type: decode-filter
+- type: context-length-aware
+  name: decode-isl-class
+  parameters:
+    label: llm-d.ai/isl-range
+    enableFiltering: false
+- type: max-score-picker
+schedulingProfiles:
+- name: prefill
+  plugins:
+  - pluginRef: prefill-filter
+  - pluginRef: max-score-picker
+- name: decode
+  plugins:
+  - pluginRef: decode-filter
+  - pluginRef: decode-isl-class
+    weight: 6
+  - pluginRef: max-score-picker
