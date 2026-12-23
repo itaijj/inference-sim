@@ -1,0 +1,15 @@
+# Minimal custom scorer smoke test: score every endpoint 1 when the prompt length is inside
+# [min, max], else 0. Used by the GLM short/long policy bring-up (Phase 2).
+apiVersion: llm-d.ai/v1
+kind: EndpointPickerConfig
+plugins:
+- type: single-profile-handler
+- type: prompt-band
+  name: band
+  parameters: {min: 0, max: 2048}
+- type: max-score-picker
+schedulingProfiles:
+- name: default
+  plugins:
+  - pluginRef: band
+  - pluginRef: max-score-picker
